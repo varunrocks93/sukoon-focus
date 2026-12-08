@@ -1,0 +1,12 @@
+{
+  "name": "Sukoon",
+  "short_name": "Sukoon",
+  "description": "Only the YouTube channels you choose. No Shorts, no feed.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f1626",
+  "theme_color": "#14213d",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
