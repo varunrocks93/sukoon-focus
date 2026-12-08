@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sukoon</title>
-<meta name="description" content="A calm YouTube player that only shows the channels you choose. No Shorts, no home feed, no recommendations.">
+<meta name="description" content="A calm YouTube player that only shows the channels you choose. No home feed, no outside recommendations.">
 <meta name="theme-color" content="#14213d">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -12,218 +12,500 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: calm, quiet, few distractions — like a prayer room, not a feed.
-   IDEA: a small shelf of chosen voices; you pick one and listen.
-   PICTURE: the player itself, large, at the top.
-   COLOUR and TYPE: deep indigo night + marigold accent; Mukta (works for Hindi too).
-   LAYOUT: chips row, big 16:9 player, then manage panel behind a mindful lock. */
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#0f1626);--card:light-dark(#ffffff,#172038);--ink:light-dark(#1b1d2a,#eef0f6);--mute:light-dark(#5d6275,#a3a9bd);--line:light-dark(#e6e3da,#28324f);--acc:#e8890c;--acc-ink:#1b1206}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: calm, quiet — a prayer room, not a feed.
+   IDEA: a small shelf of chosen voices; their full channel, nothing else.
+   PICTURE: the channel itself — banner, shelves, the player on top when playing.
+   COLOUR and TYPE: deep indigo + marigold accent; Mukta (Devanagari friendly).
+   LAYOUT: header, channel chips, player, channel head, tabs, grid. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#0f1626);--card:light-dark(#ffffff,#172038);--ink:light-dark(#1b1d2a,#eef0f6);--mute:light-dark(#5d6275,#a3a9bd);--line:light-dark(#e6e3da,#28324f);--soft:light-dark(#f1eee6,#1c2643);--acc:#e8890c;--acc-ink:#1b1206}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Mukta,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mukta,system-ui,sans-serif;overflow-x:clip}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}
-.wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,14px)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(3vw,12px)}
+img{display:block;max-width:100%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 6px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 4px}
 .brand{display:flex;align-items:center;gap:10px}
-.brand h1{margin:0;font-size:32px;line-height:1.05;font-weight:800}
-.brand small{display:block;color:var(--mute);font-size:14px}
+.brand h1{margin:0;font-size:28px;line-height:1.05;font-weight:800}
+.brand small{display:block;color:var(--mute);font-size:13px}
+.tb{display:flex;gap:8px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 12px}
+.chip{flex:none;border-radius:999px;white-space:nowrap;display:flex;align-items:center;gap:8px;padding:0 14px 0 6px}
+.chip img{width:32px;height:32px;border-radius:50%;background:var(--soft)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.notice{background:light-dark(#fff4e3,#2a2414);border-radius:14px;padding:12px 16px;margin:6px 0 14px;font-size:15px}
+.notice b{font-weight:600}
 </style>
 <div class="wrap">
-<header>
+<header class="top">
   <div class="brand">
-    <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#14213d"/><path d="M32 14c6 8 6 16 0 24-6-8-6-16 0-24z" fill="#e8890c"/><path d="M14 36c10-2 16 2 18 8-8 2-14-1-18-8zm36 0c-10-2-16 2-18 8 8 2 14-1 18-8z" fill="#f4b65a"/></svg>
-    <div><h1>Sukoon</h1><small>Sirf aapke chune hue channels. No Shorts, no feed.</small></div>
+    <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#14213d"/><path d="M32 14c6 8 6 16 0 24-6-8-6-16 0-24z" fill="#e8890c"/><path d="M14 36c10-2 16 2 18 8-8 2-14-1-18-8zm36 0c-10-2-16 2-18 8 8 2 14-1 18-8z" fill="#f4b65a"/></svg>
+    <div><h1>Sukoon</h1><small>Sirf aapke chune hue channels.</small></div>
   </div>
-  <button id="manageBtn" aria-label="Manage channels">Channels</button>
+  <div class="tb"><button id="setBtn" aria-label="Settings">Settings</button><button id="manageBtn" aria-label="Manage channels">Channels</button></div>
 </header>
+<div class="chips" id="chips" role="toolbar" aria-label="Your channels"></div>
+<div class="notice" id="keyNote" hidden><b>Abhi simple mode chal raha hai.</b> Poora channel (Home, Videos, Live, Shorts, Playlists, linked channels) dekhne ke liye Settings mein apni free YouTube API key daaliye. <button class="pri" id="keyNoteBtn" style="min-height:36px;margin-top:6px">Key daalein</button></div>
 </div>
 
 <style>
-.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 12px;scroll-snap-type:x proximity}
-.chip{flex:none;scroll-snap-align:start;border-radius:999px;white-space:nowrap}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.stage{position:relative;aspect-ratio:16/9;background:#000;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.player{position:sticky;top:0;z-index:5;background:var(--bg);padding-bottom:10px}
+.stage{position:relative;aspect-ratio:16/9;max-height:62vh;margin:0 auto;background:#000;border-radius:16px;overflow:hidden}
 .stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#eef0f6;background:radial-gradient(circle at 50% 35%,#24345e,#0f1626)}
-.empty h2{margin:0 0 6px;font-size:26px}
-.empty p{margin:0 0 16px;color:#c3c8d8;max-width:46ch}
-.modes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 6px}
-.modes .lbl{color:var(--mute);font-size:15px;margin-right:4px}
-.mode[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);font-weight:600}
-.tip{color:var(--mute);font-size:14px;margin:4px 0 30px}
+.pbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 2px 0}
+.pbar h2{margin:0;font-size:17px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pbar button{flex:none;min-height:38px}
+@media(max-width:600px){.player{margin:0 -12px}.stage{border-radius:0}.pbar{padding:8px 12px 0}}
 </style>
-<main class="wrap">
-  <div class="chips" id="chips" role="toolbar" aria-label="Your channels"></div>
+<div class="wrap player" id="player" hidden>
   <div class="stage" id="stage"></div>
-  <div class="modes" id="modes" hidden>
-    <span class="lbl">Show:</span>
-    <button class="mode" data-m="UULF">Videos</button>
-    <button class="mode" data-m="UULV">Live / Satsang</button>
-    <button class="mode" data-m="UU">All uploads</button>
-  </div>
-  <p class="tip" id="tip" hidden>Player ke top-right mein list icon dabaiye, channel ki saari videos wahin dikhengi. Agar "Videos" mode mein error aaye toh "All uploads" try karein.</p>
+  <div class="pbar"><h2 id="pTitle"></h2><button id="pClose">Band karein</button></div>
+</div>
+
+<style>
+.banner{aspect-ratio:6.2/1;border-radius:16px;background:var(--soft) center/cover no-repeat}
+.chead{display:flex;gap:16px;align-items:center;padding:16px 0 6px}
+.chead img{width:88px;height:88px;border-radius:50%;flex:none;background:var(--soft)}
+.chead h2{margin:0;font-size:30px;line-height:1.05;font-weight:800}
+.chead .meta{color:var(--mute);font-size:14px;margin:4px 0}
+.chead p{margin:0;color:var(--mute);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.chead p.open{-webkit-line-clamp:unset}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:8px 0 14px;position:relative}
+.tab{flex:none;border:0;background:none;border-radius:0;border-bottom:3px solid transparent;font-weight:600;color:var(--mute);padding:0 14px}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+@media(max-width:600px){.chead img{width:64px;height:64px}.chead h2{font-size:24px}.banner{border-radius:10px}}
+</style>
+<main class="wrap" id="main">
+  <div id="chHead"></div>
+  <div class="tabs" id="tabs" role="tablist" hidden></div>
+  <div id="content"></div>
 </main>
 
 <style>
-dialog{border:0;border-radius:20px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px 14px}
+.grid.sh{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,260px);gap:14px;overflow-x:auto;padding-bottom:8px}
+.row.sh{grid-auto-columns:150px}
+.shelf{margin:0 0 26px}
+.shelf h3{margin:0 0 10px;font-size:20px;line-height:1.2}
+.vc{all:unset;cursor:pointer;display:block;border-radius:12px}
+.vc:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.th{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--soft)}
+.sh .th{aspect-ratio:9/16}
+.th img{width:100%;height:100%;object-fit:cover}
+.badge{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.8);color:#fff;font-size:12px;font-weight:600;padding:1px 6px;border-radius:6px;white-space:nowrap}
+.badge.l{background:#c4302b}
+.vt{margin:8px 0 2px;font-weight:600;font-size:15px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vm{color:var(--mute);font-size:13px}
+.cc{all:unset;cursor:pointer;text-align:center;display:block;padding:6px}
+.cc img{width:120px;height:120px;border-radius:50%;margin:0 auto 8px;background:var(--soft)}
+.cc b{display:block;font-size:15px;line-height:1.3}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;align-items:center}
+.tools input{max-width:320px;flex:1 1 200px}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.more{display:block;margin:22px auto 30px}
+.msg{padding:30px 10px;text-align:center;color:var(--mute)}
+.err{color:#d64545}
+.back{margin-bottom:12px}
+.plh{display:flex;gap:16px;align-items:center;margin-bottom:16px}
+.plh .th{width:220px;flex:none}
+.plh h3{margin:0 0 4px;font-size:22px;line-height:1.2}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.grid.sh{grid-template-columns:repeat(2,minmax(0,1fr))}.plh .th{width:120px}}
+</style>
+
+<style>
+dialog{border:0;border-radius:20px;padding:0;width:min(580px,94vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
 dialog::backdrop{background:rgba(10,14,25,.6)}
 .dl{padding:22px}
 .dl h2{margin:0 0 6px;font-size:24px;line-height:1.1}
-.dl p{margin:0 0 12px;color:var(--mute)}
+.dl p,.dl li{color:var(--mute);font-size:15px}
+.dl p{margin:0 0 12px}
+.dl ol{padding-left:20px;margin:6px 0 12px}
 .phrase{font-weight:600;color:var(--ink);background:light-dark(#fff4e3,#2a2414);padding:8px 12px;border-radius:10px;margin-bottom:10px}
-input,textarea{width:100%;min-height:44px;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
-textarea{min-height:90px}
-.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}
+dialog input,dialog textarea{width:100%;min-height:44px;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+textarea{min-height:80px}
+.drow{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}
 .list{list-style:none;margin:6px 0 14px;padding:0;border-top:1px solid var(--line)}
 .list li{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
-.list li span{overflow-wrap:anywhere}
+.list li span{overflow-wrap:anywhere;color:var(--ink)}
 .list li small{display:block;color:var(--mute);font-size:13px}
-.err{color:#d64545;font-size:15px;min-height:1.4em;margin:6px 0 0}
-details{margin-top:14px;color:var(--mute);font-size:15px}
-summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:32px}
+.ferr{color:#d64545;font-size:14px;min-height:1.3em;margin:6px 0 0}
+details{margin-top:12px;font-size:15px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
 label{display:block;font-size:15px;font-weight:600;margin:10px 0 4px}
 </style>
 
-<dialog id="lockDlg" aria-labelledby="lockT">
-  <div class="dl">
-    <h2 id="lockT">Ek pal ruko</h2>
-    <p>Channel list badalne se pehle yeh line type karein. Yeh rukawat jaan-boojh ke rakhi gayi hai.</p>
-    <div class="phrase" id="phrase"></div>
-    <input id="phraseIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the line above">
-    <p class="err" id="lockErr"></p>
-    <div class="row"><button id="lockCancel">Rehne do</button><button class="pri" id="lockOk" disabled>Wait…</button></div>
-  </div>
-</dialog>
+<dialog id="lockDlg" aria-labelledby="lockT"><div class="dl">
+  <h2 id="lockT">Ek pal ruko</h2>
+  <p>Channel list badalne se pehle yeh line type karein. Yeh rukawat jaan-boojh ke rakhi gayi hai.</p>
+  <div class="phrase" id="phrase"></div>
+  <input id="phraseIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the line above">
+  <p class="ferr" id="lockErr"></p>
+  <div class="drow"><button id="lockCancel">Rehne do</button><button class="pri" id="lockOk" disabled>Wait…</button></div>
+</div></dialog>
 
-<dialog id="mgDlg" aria-labelledby="mgT">
-  <div class="dl">
-    <h2 id="mgT">Aapke channels</h2>
-    <ul class="list" id="mgList"></ul>
-    <form id="addForm">
-      <label for="nm">Channel ka naam</label>
-      <input id="nm" placeholder="Jaise: Morning Bhajans" required>
-      <label for="cid">Channel ID ya channel link</label>
-      <input id="cid" placeholder="UCxxxxxxxxxxxxxxxxxxxxxx" required autocomplete="off" spellcheck="false">
-      <p class="err" id="addErr"></p>
-      <div class="row"><button class="pri" type="submit">Add channel</button></div>
-    </form>
-    <details>
-      <summary>Channel ID kaise milegi?</summary>
-      <p>Laptop/phone browser mein YouTube pe channel kholiye → naam ke neeche "more" / About → <b>Share channel</b> → <b>Copy channel ID</b>. ID "UC" se shuru hoti hai aur 24 characters ki hoti hai. "@handle" wale link se kaam nahi chalega.</p>
-    </details>
-    <details>
-      <summary>Doosre phone/laptop pe list le jaana</summary>
-      <p>Neeche wala text copy karke doosre device pe paste karein aur Import dabayein.</p>
-      <textarea id="io" spellcheck="false" aria-label="Channel list as text"></textarea>
-      <div class="row"><button type="button" id="copyBtn">Copy</button><button type="button" id="impBtn">Import</button></div>
-      <p class="err" id="ioErr"></p>
-    </details>
-    <div class="row"><button id="mgClose">Done</button></div>
-  </div>
-</dialog>
+<dialog id="mgDlg" aria-labelledby="mgT"><div class="dl">
+  <h2 id="mgT">Aapke channels</h2>
+  <p>In channels ke "Other Channels" (linked channels) apne aap jud jaate hain.</p>
+  <ul class="list" id="mgList"></ul>
+  <form id="addForm">
+    <label for="nm">Channel ka naam</label>
+    <input id="nm" placeholder="Jaise: Morning Bhajans" required>
+    <label for="cid">Channel ID ya channel link</label>
+    <input id="cid" placeholder="UCxxxxxxxxxxxxxxxxxxxxxx" required autocomplete="off" spellcheck="false">
+    <p class="ferr" id="addErr"></p>
+    <div class="drow"><button class="pri" type="submit">Add channel</button></div>
+  </form>
+  <details><summary>Channel ID kaise milegi?</summary><p>YouTube pe channel kholiye → About → <b>Share channel</b> → <b>Copy channel ID</b>. ID "UC" se shuru hoti hai, 24 characters.</p></details>
+  <details><summary>Doosre device pe list le jaana</summary>
+    <textarea id="io" spellcheck="false" aria-label="Channel list as text"></textarea>
+    <div class="drow"><button type="button" id="copyBtn">Copy</button><button type="button" id="impBtn">Import</button></div>
+    <p class="ferr" id="ioErr"></p>
+  </details>
+  <div class="drow"><button id="mgClose">Done</button></div>
+</div></dialog>
+
+<dialog id="setDlg" aria-labelledby="setT"><div class="dl">
+  <h2 id="setT">Settings</h2>
+  <label for="keyIn">YouTube Data API key</label>
+  <input id="keyIn" autocomplete="off" spellcheck="false" placeholder="AIza…">
+  <p class="ferr" id="keyErr"></p>
+  <details><summary>Free key kaise banayein (5 minute)</summary>
+    <ol>
+      <li>console.cloud.google.com kholiye, apne Google account se login karein.</li>
+      <li>Upar "Select a project" → <b>New project</b> → naam "Sukoon" → Create.</li>
+      <li>Search bar mein "YouTube Data API v3" → <b>Enable</b>.</li>
+      <li>Left menu: APIs &amp; Services → <b>Credentials</b> → Create credentials → <b>API key</b>.</li>
+      <li>Key pe click → Application restrictions: <b>Websites</b> → add <b>https://varunrocks93.github.io/*</b>. API restrictions: sirf YouTube Data API v3. Save.</li>
+      <li>Key copy karke yahan paste karein. Ye sirf isi phone/browser mein save hoti hai.</li>
+    </ol>
+  </details>
+  <div class="drow"><button id="keyClear">Key hatao</button><button id="setClose">Cancel</button><button class="pri" id="keySave">Save</button></div>
+</div></dialog>
 
 <script>
 {
-const K='sukoon.channels', KL='sukoon.last', KM='sukoon.mode';
+const K='sukoon.channels',KL='sukoon.last',KK='sukoon.key',KLINK='sukoon.linked',KC='sukoon.cache.';
 const PHRASE='Main apna samay soch-samajh ke use karunga';
+const B='https://www.googleapis.com/youtube/v3/';
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const get=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-
 const DEFAULTS=[{name:'Hita Ambrish',id:'UC3gnhko-qhwOdUDh_DcZaAw'}];
-let chans=(get(K,null)||DEFAULTS).filter(c=>c&&/^UC[\w-]{22}$/.test(c.id));
-let cur=get(KL,null), mode=get(KM,'UULF');
-if(!chans.some(c=>c.id===cur)) cur=chans[0]?.id||null;
+const okId=id=>/^UC[\w-]{22}$/.test(id);
 
-function renderChips(){
-  $('chips').innerHTML=chans.map(c=>`<button class="chip" data-id="${esc(c.id)}" aria-pressed="${c.id===cur}">${esc(c.name)}</button>`).join('');
-}
-function renderStage(){
-  const st=$('stage'), has=!!cur;
-  $('modes').hidden=!has; $('tip').hidden=!has;
-  document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
-  if(!has){
-    st.innerHTML=`<div class="empty"><div><h2>Apni shanti ki list banaiye</h2><p>Sirf woh channels add kijiye jo aap sach mein dekhna chahte hain. Baaki YouTube yahan dikhega hi nahi.</p><button class="pri" id="firstAdd">Pehla channel add karein</button></div></div>`;
-    $('firstAdd').onclick=()=>openManage(true);
-    return;
+let roots=(get(K,null)||DEFAULTS).filter(c=>c&&okId(c.id));
+let linked=get(KLINK,{}); // rootId -> [ids]
+let info={}; // channelId -> channel info
+let key=get(KK,'');
+let cur=get(KL,null);
+let tab='home', plOpen=null, lists={}, filt='', sortPop=false;
+
+/* ---------- API with cache ---------- */
+const mem={};
+async function api(path,params,ttl=6*3600e3){
+  const q=new URLSearchParams(params).toString();
+  const ck=path+'?'+q;
+  if(ttl&&mem[ck]) return mem[ck];
+  const c=get(KC+ck,null);
+  if(c&&Date.now()-c.t<ttl) return mem[ck]=c.d;
+  const r=await fetch(`${B}${path}?${q}&key=${encodeURIComponent(key)}`);
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){
+    const reason=d?.error?.errors?.[0]?.reason||'';
+    const m=reason==='quotaExceeded'?'Aaj ka API quota khatam ho gaya. Kal phir chalega.':
+      (reason==='keyInvalid'||r.status===400)?'API key galat lag rahi hai. Settings mein check karein.':
+      r.status===403?'Key ko permission nahi mili. Key restrictions aur "YouTube Data API v3" enable check karein.':
+      'YouTube se data nahi aaya ('+r.status+').';
+    throw new Error(m);
   }
-  const list=mode+cur.slice(2);
-  const src=`https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3`;
-  st.innerHTML=`<iframe title="Player" src="${src}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  try{localStorage.setItem(KC+ck,JSON.stringify({t:Date.now(),d}))}catch(e){pruneCache()}
+  return mem[ck]=d;
 }
-function render(){renderChips();renderStage()}
+function pruneCache(){try{Object.keys(localStorage).filter(k=>k.startsWith(KC)).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+const th=t=>(t?.maxres||t?.standard||t?.high||t?.medium||t?.default)?.url||'';
 
-$('chips').addEventListener('click',e=>{
-  const b=e.target.closest('.chip'); if(!b) return;
-  cur=b.dataset.id; put(KL,cur); render();
-});
-$('modes').addEventListener('click',e=>{
-  const b=e.target.closest('.mode'); if(!b) return;
-  mode=b.dataset.m; put(KM,mode); renderStage();
-});
+async function loadChannels(ids){
+  const need=ids.filter(id=>!info[id]);
+  for(let i=0;i<need.length;i+=50){
+    const d=await api('channels',{part:'snippet,statistics,brandingSettings,contentDetails',id:need.slice(i,i+50).join(','),maxResults:50});
+    (d.items||[]).forEach(c=>{info[c.id]={id:c.id,title:c.snippet.title,handle:c.snippet.customUrl||'',desc:c.snippet.description||'',
+      avatar:th(c.snippet.thumbnails),banner:c.brandingSettings?.image?.bannerExternalUrl||'',
+      subs:c.statistics?.hiddenSubscriberCount?null:+c.statistics?.subscriberCount,vids:+c.statistics?.videoCount}});
+  }
+}
+async function sections(id){
+  const d=await api('channelSections',{part:'snippet,contentDetails',channelId:id});
+  return (d.items||[]).sort((a,b)=>(a.snippet.position??0)-(b.snippet.position??0));
+}
+async function plItems(listId,token){
+  const p={part:'snippet,contentDetails',playlistId:listId,maxResults:50};if(token)p.pageToken=token;
+  const d=await api('playlistItems',p);
+  const items=(d.items||[]).filter(i=>!/^(Private|Deleted) video$/.test(i.snippet.title)).map(i=>({
+    id:i.contentDetails.videoId,title:i.snippet.title,thumb:th(i.snippet.thumbnails),date:i.contentDetails.videoPublishedAt||i.snippet.publishedAt}));
+  await enrich(items);
+  return {items,next:d.nextPageToken||null,total:d.pageInfo?.totalResults};
+}
+async function enrich(items){
+  const ids=items.map(v=>v.id).filter(Boolean);
+  for(let i=0;i<ids.length;i+=50){
+    const d=await api('videos',{part:'contentDetails,statistics,snippet',id:ids.slice(i,i+50).join(',')});
+    const by={};(d.items||[]).forEach(v=>by[v.id]=v);
+    items.forEach(v=>{const x=by[v.id];if(!x)return;v.dur=dur(x.contentDetails?.duration);v.views=+x.statistics?.viewCount||0;v.live=x.snippet?.liveBroadcastContent;});
+  }
+}
+async function channelPlaylists(id,token){
+  const p={part:'snippet,contentDetails,status',channelId:id,maxResults:50};if(token)p.pageToken=token;
+  const d=await api('playlists',p);
+  return {items:(d.items||[]).map(plMap),next:d.nextPageToken||null};
+}
+async function playlistsById(ids){
+  if(!ids.length) return [];
+  const d=await api('playlists',{part:'snippet,contentDetails,status',id:ids.slice(0,50).join(','),maxResults:50});
+  return (d.items||[]).map(plMap);
+}
+const plMap=p=>({id:p.id,title:p.snippet.title,thumb:th(p.snippet.thumbnails),count:p.contentDetails?.itemCount??0,podcast:p.status?.podcastStatus==='enabled'});
 
-/* mindful lock: type the phrase + wait 10 seconds */
+/* ---------- formatting ---------- */
+function dur(s){const m=/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(s||'');if(!m)return '';const h=+m[1]||0,mi=+m[2]||0,se=+m[3]||0;
+  if(!h&&!mi&&!se)return '';const p=n=>String(n).padStart(2,'0');return h?`${h}:${p(mi)}:${p(se)}`:`${mi}:${p(se)}`}
+function num(n){if(n==null||isNaN(n))return '';if(n>=1e7)return (n/1e7).toFixed(1).replace(/\.0$/,'')+' Cr';if(n>=1e5)return (n/1e5).toFixed(1).replace(/\.0$/,'')+' L';if(n>=1e3)return (n/1e3).toFixed(1).replace(/\.0$/,'')+'K';return String(n)}
+function ago(d){if(!d)return '';const s=(Date.now()-new Date(d))/1e3;const u=[[31536e3,'saal'],[2592e3,'mahine'],[604800,'hafte'],[86400,'din'],[3600,'ghante'],[60,'minute']];
+  for(const [n,w] of u){if(s>=n){return Math.floor(s/n)+' '+w+' pehle'}}return 'abhi'}
+
+/* ---------- cards ---------- */
+function vCard(v,list,short){
+  const b=v.live==='live'?'<span class="badge l">LIVE</span>':v.live==='upcoming'?'<span class="badge l">Upcoming</span>':v.dur?`<span class="badge">${esc(v.dur)}</span>`:'';
+  return `<button class="vc" data-v="${esc(v.id)}" data-l="${esc(list||'')}" data-t="${esc(v.title)}"><div class="th"><img loading="lazy" alt="" src="${esc(v.thumb)}">${short?'':b}</div><div class="vt">${esc(v.title)}</div><div class="vm">${v.views?esc(num(v.views))+' views · ':''}${esc(ago(v.date))}</div></button>`;
+}
+const pCard=p=>`<button class="vc" data-p="${esc(p.id)}"><div class="th"><img loading="lazy" alt="" src="${esc(p.thumb)}"><span class="badge">${esc(p.count)} videos</span></div><div class="vt">${esc(p.title)}</div><div class="vm">Playlist dekhein</div></button>`;
+const cCard=c=>`<button class="cc" data-c="${esc(c.id)}"><img loading="lazy" alt="" src="${esc(c.avatar)}"><b>${esc(c.title)}</b><span class="vm">${c.subs!=null?esc(num(c.subs))+' subscribers':''}</span></button>`;
+
+/* ---------- allowed channels ---------- */
+function allIds(){const s=new Set(roots.map(r=>r.id));roots.forEach(r=>(linked[r.id]||[]).forEach(i=>s.add(i)));return [...s]}
+async function discoverLinked(){
+  for(const r of roots){
+    try{const secs=await sections(r.id);
+      linked[r.id]=[...new Set(secs.filter(s=>s.snippet.type==='multipleChannels').flatMap(s=>s.contentDetails?.channels||[]).filter(okId))];
+    }catch(e){}
+  }
+  put(KLINK,linked);
+}
+
+/* ---------- render: chips ---------- */
+function renderChips(){
+  const ids=key?allIds():roots.map(r=>r.id);
+  $('chips').innerHTML=ids.map(id=>{const c=info[id],r=roots.find(x=>x.id===id);const n=c?.title||r?.name||'Channel';
+    return `<button class="chip" data-id="${esc(id)}" aria-pressed="${id===cur}">${c?.avatar?`<img alt="" src="${esc(c.avatar)}">`:'<span style="width:8px"></span>'}${esc(n)}</button>`}).join('');
+}
+
+/* ---------- player ---------- */
+function play(id,list,title){
+  let src=`https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&modestbranding=1&playsinline=1&autoplay=1&iv_load_policy=3`;
+  if(list) src+=`&list=${encodeURIComponent(list)}`;
+  $('stage').innerHTML=`<iframe title="Player" src="${src}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  $('pTitle').textContent=title||'';
+  $('player').hidden=false;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function simplePlayer(){
+  const list='UULF'+cur.slice(2);
+  $('stage').innerHTML=`<iframe title="Player" src="https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}&rel=0&modestbranding=1&playsinline=1" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  $('pTitle').textContent='Latest videos';$('player').hidden=false;
+}
+$('pClose').onclick=()=>{$('stage').innerHTML='';$('player').hidden=true};
+
+/* ---------- render: channel ---------- */
+const TABS=[['home','Home'],['videos','Videos'],['live','Live'],['shorts','Shorts'],['podcasts','Podcasts'],['playlists','Playlists'],['posts','Posts']];
+function renderHead(){
+  const c=info[cur];
+  if(!c){$('chHead').innerHTML='';return}
+  $('chHead').innerHTML=`${c.banner?`<div class="banner" style="background-image:url('${esc(c.banner)}=w1600-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj')"></div>`:''}
+  <div class="chead"><img alt="" src="${esc(c.avatar)}"><div><h2>${esc(c.title)}</h2><div class="meta">${esc(c.handle)}${c.subs!=null?' · '+esc(num(c.subs))+' subscribers':''}${c.vids?' · '+esc(num(c.vids))+' videos':''}</div><p id="desc" title="Poora padhne ke liye tap karein">${esc(c.desc)}</p></div></div>`;
+  const d=$('desc');if(d)d.onclick=()=>d.classList.toggle('open');
+  $('tabs').hidden=false;
+  $('tabs').innerHTML=TABS.map(([k,n])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${k===tab}">${n}</button>`).join('');
+}
+const C=()=>$('content');
+const loading=()=>C().innerHTML='<div class="msg">Load ho raha hai…</div>';
+const showErr=e=>C().innerHTML=`<div class="msg err">${esc(e.message||e)}</div>`;
+
+async function renderTab(){
+  renderHead();
+  const id=cur;
+  if(plOpen) return renderPlaylist(plOpen);
+  try{
+    if(tab==='home') return await renderHome(id);
+    if(tab==='videos') return await renderUploads('UULF',false);
+    if(tab==='live') return await renderUploads('UULV',false);
+    if(tab==='shorts') return await renderUploads('UUSH',true);
+    if(tab==='playlists') return await renderPlaylists(false);
+    if(tab==='podcasts') return await renderPlaylists(true);
+    if(tab==='posts') C().innerHTML='<div class="msg">YouTube apni official API mein community posts nahi deta, isliye Posts yahan nahi dikh sakte.</div>';
+  }catch(e){if(id===cur)showErr(e)}
+}
+
+async function renderHome(id){
+  loading();
+  const secs=await sections(id);
+  if(id!==cur||tab!=='home') return;
+  const shown=secs.filter(s=>['singlePlaylist','multiplePlaylists','multipleChannels','recentUploads','popularUploads','allPlaylists'].includes(s.snippet.type));
+  if(!shown.length){tab='videos';return renderTab()}
+  C().innerHTML=shown.map((s,i)=>`<section class="shelf"><h3 id="sh${i}">…</h3><div id="sr${i}" class="row"><div class="msg">Load ho raha hai…</div></div></section>`).join('');
+  for(const [i,s] of shown.entries()){
+    if(id!==cur||tab!=='home') return;
+    const h=$('sh'+i),r=$('sr'+i);
+    try{
+      const t=s.snippet.type,cd=s.contentDetails||{};
+      if(t==='recentUploads'||t==='popularUploads'){
+        const list='UULF'+id.slice(2);const {items}=await plItems(list);
+        const arr=t==='popularUploads'?[...items].sort((a,b)=>b.views-a.views):items;
+        h.textContent=s.snippet.title||(t==='popularUploads'?'Popular videos':'Videos');
+        r.innerHTML=arr.slice(0,16).map(v=>vCard(v,list)).join('');
+      }else if(t==='singlePlaylist'){
+        const pid=cd.playlists?.[0];const [p]=await playlistsById([pid]);const {items}=await plItems(pid);
+        h.innerHTML=`${esc(s.snippet.title||p?.title||'Playlist')} <button class="vc vm" data-p="${esc(pid)}" style="display:inline;font-size:14px;margin-left:8px">Saari dekhein →</button>`;
+        r.innerHTML=items.slice(0,16).map(v=>vCard(v,pid)).join('');
+      }else if(t==='multiplePlaylists'||t==='allPlaylists'){
+        const pls=t==='allPlaylists'?(await channelPlaylists(id)).items:await playlistsById(cd.playlists||[]);
+        h.textContent=s.snippet.title||'Playlists';r.innerHTML=pls.map(pCard).join('');
+      }else if(t==='multipleChannels'){
+        const ids=(cd.channels||[]).filter(okId);await loadChannels(ids);
+        h.textContent=s.snippet.title||'Channels';r.innerHTML=ids.map(x=>info[x]).filter(Boolean).map(cCard).join('');
+      }
+      if(!r.innerHTML.trim()) r.closest('.shelf').remove();
+    }catch(e){h.textContent=s.snippet.title||'';r.innerHTML=`<div class="msg err">${esc(e.message)}</div>`}
+  }
+}
+
+async function renderUploads(prefix,short){
+  const id=cur,list=prefix+id.slice(2),L=lists[list]||(lists[list]={items:[],next:undefined});
+  if(L.next===undefined){loading();try{const d=await plItems(list);L.items=d.items;L.next=d.next}catch(e){L.next=undefined;
+    if(/404|nahi aaya/.test(e.message)){C().innerHTML=`<div class="msg">Is channel pe yahan kuch nahi hai.</div>`;return}throw e}}
+  if(id!==cur) return;
+  let arr=L.items.filter(v=>!filt||v.title.toLowerCase().includes(filt.toLowerCase()));
+  if(sortPop) arr=[...arr].sort((a,b)=>b.views-a.views);
+  C().innerHTML=`<div class="tools"><input id="flt" type="search" placeholder="Is list mein dhundhein…" value="${esc(filt)}" aria-label="Filter videos"><button id="sLatest" aria-pressed="${!sortPop}">Latest</button><button id="sPop" aria-pressed="${sortPop}">Popular</button><span class="vm">${L.items.length} load hue${L.next?' · aur hain':''}</span></div>
+  ${arr.length?`<div class="grid${short?' sh':''}">${arr.map(v=>vCard(v,short?'':list,short)).join('')}</div>`:'<div class="msg">Kuch nahi mila.</div>'}
+  ${L.next?'<button class="more" id="more">Aur dikhao</button>':''}`;
+  const f=$('flt');f.oninput=()=>{filt=f.value;const pos=f.selectionStart;renderUploads(prefix,short).then(()=>{const g=$('flt');if(g){g.focus();g.setSelectionRange(pos,pos)}})};
+  $('sLatest').onclick=()=>{sortPop=false;renderUploads(prefix,short)};
+  $('sPop').onclick=()=>{sortPop=true;renderUploads(prefix,short)};
+  const m=$('more');if(m)m.onclick=async()=>{m.disabled=true;m.textContent='Load ho raha hai…';try{const d=await plItems(list,L.next);L.items.push(...d.items);L.next=d.next;renderUploads(prefix,short)}catch(e){m.textContent=e.message}};
+}
+
+async function renderPlaylists(podcasts){
+  const id=cur,k='pl:'+id,L=lists[k]||(lists[k]={items:[],next:undefined});
+  if(L.next===undefined){loading();const d=await channelPlaylists(id);L.items=d.items;L.next=d.next}
+  if(id!==cur) return;
+  const arr=L.items.filter(p=>podcasts?p.podcast:true);
+  C().innerHTML=arr.length?`<div class="grid">${arr.map(pCard).join('')}</div>${L.next?'<button class="more" id="more">Aur playlists</button>':''}`:
+    `<div class="msg">${podcasts?'Is channel pe podcast playlists nahi mili.':'Koi playlist nahi mili.'}</div>`;
+  const m=$('more');if(m)m.onclick=async()=>{m.disabled=true;const d=await channelPlaylists(id,L.next);L.items.push(...d.items);L.next=d.next;renderPlaylists(podcasts)};
+}
+
+async function renderPlaylist(pid){
+  const L=lists['p:'+pid]||(lists['p:'+pid]={items:[],next:undefined,meta:null});
+  if(L.next===undefined){loading();try{[L.meta]=await playlistsById([pid]);const d=await plItems(pid);L.items=d.items;L.next=d.next}catch(e){return showErr(e)}}
+  if(plOpen!==pid) return;
+  const p=L.meta||{title:'Playlist',thumb:L.items[0]?.thumb,count:L.items.length};
+  C().innerHTML=`<button class="back" id="back">← Wapas</button>
+  <div class="plh"><div class="th"><img alt="" src="${esc(p.thumb)}"></div><div><h3>${esc(p.title)}</h3><div class="vm">${esc(p.count)} videos</div>
+  ${L.items[0]?`<button class="pri" id="playAll" style="margin-top:8px">▶ Sab chalao</button>`:''}</div></div>
+  <div class="grid">${L.items.map(v=>vCard(v,pid)).join('')}</div>${L.next?'<button class="more" id="more">Aur dikhao</button>':''}`;
+  $('back').onclick=()=>{plOpen=null;renderTab()};
+  const pa=$('playAll');if(pa)pa.onclick=()=>play(L.items[0].id,pid,p.title);
+  const m=$('more');if(m)m.onclick=async()=>{m.disabled=true;const d=await plItems(pid,L.next);L.items.push(...d.items);L.next=d.next;renderPlaylist(pid)};
+}
+
+/* ---------- events ---------- */
+$('content').addEventListener('click',e=>{
+  const v=e.target.closest('[data-v]');if(v){play(v.dataset.v,v.dataset.l,v.dataset.t);return}
+  const p=e.target.closest('[data-p]');if(p){plOpen=p.dataset.p;renderTab();window.scrollTo({top:$('main').offsetTop,behavior:'smooth'});return}
+  const c=e.target.closest('[data-c]');if(c){openChannel(c.dataset.c)}
+});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;plOpen=null;filt='';sortPop=false;renderTab()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)openChannel(b.dataset.id)});
+function openChannel(id){
+  if(key&&!allIds().includes(id)) return;
+  cur=id;put(KL,cur);tab='home';plOpen=null;filt='';sortPop=false;
+  renderChips();
+  if(!key){simplePlayer();return}
+  window.scrollTo({top:0,behavior:'smooth'});
+  renderTab();
+}
+
+/* ---------- boot ---------- */
+async function boot(){
+  $('keyNote').hidden=!!key;
+  if(!roots.length){cur=null;renderChips();$('chHead').innerHTML='';$('tabs').hidden=true;$('content').innerHTML='<div class="msg">Koi channel nahi hai. "Channels" se add karein.</div>';$('player').hidden=true;return}
+  if(!key){if(!roots.some(r=>r.id===cur))cur=roots[0].id;renderChips();$('tabs').hidden=true;$('chHead').innerHTML='';$('content').innerHTML='';simplePlayer();return}
+  $('player').hidden=true;$('stage').innerHTML='';
+  if(!allIds().includes(cur)) cur=roots[0].id;
+  renderChips();loading();
+  try{
+    await loadChannels(roots.map(r=>r.id));
+    await discoverLinked();
+    await loadChannels(allIds());
+    if(!allIds().includes(cur)) cur=roots[0].id;
+    renderChips();renderTab();
+  }catch(e){showErr(e)}
+}
+
+/* ---------- mindful lock + manage ---------- */
 let timer;
 function openLock(){
-  $('phrase').textContent=PHRASE; $('phraseIn').value=''; $('lockErr').textContent='';
-  const ok=$('lockOk'); ok.disabled=true; let n=10; ok.textContent=`Wait ${n}s`;
-  clearInterval(timer);
-  timer=setInterval(()=>{n--; if(n<=0){clearInterval(timer);ok.disabled=false;ok.textContent='Open'}else ok.textContent=`Wait ${n}s`},1000);
-  $('lockDlg').showModal(); $('phraseIn').focus();
+  $('phrase').textContent=PHRASE;$('phraseIn').value='';$('lockErr').textContent='';
+  const ok=$('lockOk');ok.disabled=true;let n=10;ok.textContent=`Wait ${n}s`;clearInterval(timer);
+  timer=setInterval(()=>{n--;if(n<=0){clearInterval(timer);ok.disabled=false;ok.textContent='Open'}else ok.textContent=`Wait ${n}s`},1000);
+  $('lockDlg').showModal();$('phraseIn').focus();
 }
 const norm=s=>s.toLowerCase().replace(/[^a-z]/g,'');
-$('lockOk').onclick=()=>{
-  if(norm($('phraseIn').value)!==norm(PHRASE)){$('lockErr').textContent='Line exactly waisi hi type karein.';return}
-  $('lockDlg').close(); openManage(true);
-};
+$('lockOk').onclick=()=>{if(norm($('phraseIn').value)!==norm(PHRASE)){$('lockErr').textContent='Line exactly waisi hi type karein.';return}$('lockDlg').close();openManage()};
 $('phraseIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('lockOk').disabled)$('lockOk').click()});
 $('lockCancel').onclick=()=>{clearInterval(timer);$('lockDlg').close()};
-$('manageBtn').onclick=()=>chans.length?openLock():openManage(true);
-
+$('manageBtn').onclick=()=>roots.length?openLock():openManage();
 function renderList(){
-  $('mgList').innerHTML=chans.length?chans.map((c,i)=>`<li><span>${esc(c.name)}<small>${esc(c.id)}</small></span><button type="button" data-rm="${i}" aria-label="Remove ${esc(c.name)}">Remove</button></li>`).join(''):'<li><span>Abhi koi channel nahi hai.</span></li>';
-  $('io').value=JSON.stringify(chans);
+  $('mgList').innerHTML=roots.length?roots.map((c,i)=>`<li><span>${esc(info[c.id]?.title||c.name)}<small>${esc(c.id)}${linked[c.id]?.length?' · +'+linked[c.id].length+' linked':''}</small></span><button type="button" data-rm="${i}">Remove</button></li>`).join(''):'<li><span>Abhi koi channel nahi hai.</span></li>';
+  $('io').value=JSON.stringify(roots);
 }
 function openManage(){renderList();$('addErr').textContent='';$('ioErr').textContent='';$('mgDlg').showModal()}
-$('mgList').addEventListener('click',e=>{
-  const b=e.target.closest('[data-rm]'); if(!b) return;
-  const [gone]=chans.splice(+b.dataset.rm,1);
-  if(gone&&gone.id===cur) cur=chans[0]?.id||null;
-  save(); renderList(); render();
-});
-function save(){put(K,chans);put(KL,cur)}
+function saveRoots(){put(K,roots)}
+$('mgList').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const [g]=roots.splice(+b.dataset.rm,1);if(g)delete linked[g.id];put(KLINK,linked);saveRoots();renderList()});
 $('addForm').addEventListener('submit',e=>{
   e.preventDefault();
-  const name=$('nm').value.trim(), raw=$('cid').value.trim();
-  const m=raw.match(/UC[\w-]{22}/);
-  if(!m){$('addErr').textContent=raw.includes('@')?'"@handle" nahi chalega — "Copy channel ID" wali UC… ID chahiye.':'Valid channel ID nahi mili. UC se shuru hone wali 24-character ID daalein.';return}
-  if(chans.some(c=>c.id===m[0])){$('addErr').textContent='Yeh channel pehle se list mein hai.';return}
-  chans.push({name:name||'Channel',id:m[0]}); cur=m[0]; save();
-  $('nm').value='';$('cid').value='';$('addErr').textContent='';
-  renderList(); render();
+  const name=$('nm').value.trim(),m=$('cid').value.trim().match(/UC[\w-]{22}/);
+  if(!m){$('addErr').textContent=$('cid').value.includes('@')?'"@handle" nahi chalega — "Copy channel ID" wali UC… ID chahiye.':'Valid channel ID nahi mili.';return}
+  if(roots.some(c=>c.id===m[0])){$('addErr').textContent='Yeh channel pehle se list mein hai.';return}
+  roots.push({name:name||'Channel',id:m[0]});saveRoots();cur=m[0];put(KL,cur);
+  $('nm').value='';$('cid').value='';renderList();
 });
 $('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText($('io').value);$('ioErr').textContent='Copied.'}catch(e){$('io').select();$('ioErr').textContent='Select ho gaya — ab copy kar lijiye.'}};
-$('impBtn').onclick=()=>{
-  try{
-    const arr=JSON.parse($('io').value);
-    const ok=Array.isArray(arr)?arr.filter(c=>c&&typeof c.name==='string'&&/^UC[\w-]{22}$/.test(c.id)):[];
-    if(!ok.length) throw 0;
-    chans=ok; cur=chans[0].id; save(); renderList(); render(); $('ioErr').textContent=`${ok.length} channels import ho gaye.`;
-  }catch(e){$('ioErr').textContent='Yeh text sahi format mein nahi hai.'}
-};
-$('mgClose').onclick=()=>$('mgDlg').close();
+$('impBtn').onclick=()=>{try{const a=JSON.parse($('io').value);const ok=Array.isArray(a)?a.filter(c=>c&&typeof c.name==='string'&&okId(c.id)):[];if(!ok.length)throw 0;roots=ok;saveRoots();renderList();$('ioErr').textContent=ok.length+' channels import ho gaye.'}catch(e){$('ioErr').textContent='Yeh text sahi format mein nahi hai.'}};
+$('mgClose').onclick=()=>{$('mgDlg').close();boot()};
 
-render();
+/* ---------- settings ---------- */
+const openSet=()=>{$('keyIn').value=key;$('keyErr').textContent='';$('setDlg').showModal()};
+$('setBtn').onclick=openSet;$('keyNoteBtn').onclick=openSet;
+$('setClose').onclick=()=>$('setDlg').close();
+$('keyClear').onclick=()=>{key='';put(KK,'');$('setDlg').close();boot()};
+$('keySave').onclick=async()=>{
+  const k=$('keyIn').value.trim();if(!/^[\w-]{30,60}$/.test(k)){$('keyErr').textContent='Ye API key jaisi nahi lag rahi.';return}
+  const old=key;key=k;$('keyErr').textContent='Check kar raha hoon…';
+  try{await api('channels',{part:'id',id:roots[0]?.id||DEFAULTS[0].id},0);put(KK,key);$('setDlg').close();boot()}
+  catch(e){key=old;$('keyErr').textContent=e.message}
+};
+
+boot();
 }
 </script>
 </body>
