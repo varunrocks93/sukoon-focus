@@ -372,10 +372,12 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const get=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const DEFAULTS=[{name:'Hita Ambrish',id:'UC3gnhko-qhwOdUDh_DcZaAw'}];
+const DEFAULTS=[{name:'Hita Ambrish',id:'UC3gnhko-qhwOdUDh_DcZaAw'},{name:'Bhakt Charitra by Hita Ambrish',id:'UCkxCZFbfpAVvXFpnWxHytqg'},{name:'Hita Ras Dhara',id:'UCIROF8iahFM7ZaAMD1kYzZA'},{name:'Hita Unplugged',id:'UCxb84ac8dxhkBWZgmSyxQrA'},{name:'Naad Brahma - नाद ब्रह्म',id:'UCy9RV5gsZoJSn6w1XC5eJZg'}];
+const DEFV=2;
 const okId=id=>/^UC[\w-]{22}$/.test(id);
 
 let roots=(get(K,null)||DEFAULTS).filter(c=>c&&okId(c.id));
+if((+get('sukoon.defv',1))<DEFV){const have=new Set(roots.map(r=>r.id));DEFAULTS.forEach(d=>{if(!have.has(d.id))roots.push(d)});try{localStorage.setItem(K,JSON.stringify(roots))}catch(e){}put('sukoon.defv',DEFV)}
 let linked=get(KLINK,{}); // rootId -> [ids]
 let info={}; // channelId -> channel info
 let key=get(KK,'');
