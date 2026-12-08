@@ -10,3 +10,10 @@ A calm YouTube player that only shows the channels you choose. No Shorts, no hom
 - Channel list is saved in the browser; use Export/Import to move it between devices.
 
 Live: https://varunrocks93.github.io/sukoon-focus/
+
+## Android app
+
+`android/` holds a small WebView app that opens only this site. Links that try to open youtube.com (the logo, "Watch on YouTube") are blocked inside the app.
+
+- The signing key is not in this repo. Keep your own copy safe: an update only installs over the old app if it is signed with the same key.
+- The YouTube API key has to be entered once inside the app (Settings), same as in a browser.

@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.varunrocks93.sukoon'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.varunrocks93.sukoon'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    // Signing key is kept outside the repo. Set SUKOON_KEYSTORE,
+    // SUKOON_STORE_PASS and SUKOON_KEY_PASS to sign a release build.
+    def ks = System.getenv('SUKOON_KEYSTORE')
+    signingConfigs {
+        if (ks) {
+            release {
+                storeFile file(ks)
+                storePassword System.getenv('SUKOON_STORE_PASS')
+                keyAlias 'sukoon'
+                keyPassword System.getenv('SUKOON_KEY_PASS')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ks) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
