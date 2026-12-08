@@ -20,8 +20,9 @@
    LAYOUT: header, channel chips, player, channel head, tabs, grid. */
 :root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#0f1626);--card:light-dark(#ffffff,#172038);--ink:light-dark(#1b1d2a,#eef0f6);--mute:light-dark(#5d6275,#a3a9bd);--line:light-dark(#e6e3da,#28324f);--soft:light-dark(#f1eee6,#1c2643);--acc:#e8890c;--acc-ink:#1b1206}
 *{box-sizing:border-box;min-width:0}
-html{overflow-x:hidden;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mukta,system-ui,sans-serif;overflow-x:hidden;max-width:100vw}
+[hidden]{display:none!important}
+html{overflow-x:clip;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mukta,system-ui,sans-serif;overflow-x:clip}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px}
 button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -61,6 +62,17 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:10p
 <style>
 .player{position:sticky;top:0;z-index:5;background:var(--bg);padding-bottom:10px}
 .stage{position:relative;aspect-ratio:16/9;max-height:62vh;margin:0 auto;background:#000;border-radius:16px;overflow:hidden}
+@media(min-width:601px) and (max-width:1023px){.stage{max-height:42vh}}
+@media(min-width:1024px){
+  .player{position:relative;padding-top:4px}
+  .stage{max-height:68vh}
+  .player.mini{position:fixed;right:20px;bottom:20px;left:auto;top:auto;height:auto;width:400px;max-width:none;margin:0;padding:0;z-index:30;background:var(--card);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.35);animation:pop .18s ease-out}
+  .player.mini .stage{border-radius:14px 14px 0 0;max-height:none}
+  .player.mini .pbar{padding:6px 10px 8px}
+  .player.mini .pbar h2{font-size:14px;-webkit-line-clamp:1}
+  .player.mini .pbar button{min-height:34px;padding:0 10px;font-size:14px}
+}
+@keyframes pop{from{transform:translateY(12px);opacity:.4}to{transform:none;opacity:1}}
 .stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .pbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 2px 0}
 .pbar h2{margin:0;font-size:17px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:1 1 auto}
@@ -68,6 +80,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:10p
 .pbar button{flex:none;min-height:38px}
 @media(max-width:600px){.player{margin:0 calc(-1 * max(3vw,12px));padding-bottom:8px;box-shadow:0 6px 14px rgba(0,0,0,.18)}.stage{border-radius:0;max-height:none}.pbar{padding:8px 12px 0;gap:8px}.pbar h2{font-size:15px;-webkit-line-clamp:1}.pbar button{min-height:36px;padding:0 10px;font-size:14px}}
 </style>
+<div id="pSent" aria-hidden="true"></div>
 <div class="wrap player" id="player" hidden>
   <div class="stage" id="stage"></div>
   <div class="pbar"><h2 id="pTitle"></h2><div class="tb"><button id="pLater" aria-pressed="false" hidden>Baad mein</button><button id="pClose" aria-label="Player band karein">✕</button></div></div>
@@ -97,9 +110,12 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:10p
 .grid.sh{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,260px);gap:14px;overflow-x:auto;padding-bottom:8px}
 .row.sh{grid-auto-columns:150px}
+.row{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}.row>*{scroll-snap-align:start}
+@media(min-width:861px){.row{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));overflow:visible;gap:20px 16px}.row>:nth-child(n+9){display:none}}
+@media(max-width:600px){.row{grid-auto-columns:78%;margin-right:calc(-1 * max(3vw,12px));padding-right:max(3vw,12px)}}
 .shelf{margin:0 0 26px}
 .shelf h3{margin:0 0 10px;font-size:20px;line-height:1.2}
-.vc{all:unset;cursor:pointer;display:block;border-radius:12px}
+.vc{all:unset;cursor:pointer;display:block;border-radius:12px;width:100%;box-sizing:border-box}
 .vcw{position:relative}
 .bm{position:absolute;top:6px;right:6px;width:40px;min-height:40px;padding:0;border:0;border-radius:10px;background:rgba(0,0,0,.62);display:grid;place-items:center}
 .bm svg path{fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round}
@@ -143,12 +159,15 @@ button{white-space:nowrap}
 .badge.l{background:#c4302b}
 .vt{margin:8px 0 2px;font-weight:600;font-size:15px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .vm{color:var(--mute);font-size:13px}
-.cc{all:unset;cursor:pointer;text-align:center;display:block;padding:6px}
+.cc{all:unset;cursor:pointer;text-align:center;display:block;padding:6px;width:100%;box-sizing:border-box}
 .cc img{width:120px;height:120px;border-radius:50%;margin:0 auto 8px;background:var(--soft)}
 .cc b{display:block;font-size:15px;line-height:1.3}
-.tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;align-items:center}
-.tools input{max-width:320px;flex:1 1 200px}
-.tools button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px;align-items:center}
+.tools input,.hrow input{flex:1 1 240px;max-width:380px;min-height:44px;font-size:16px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.seg button{border:0;border-radius:0;min-height:42px;background:none;padding:0 16px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:600px){.tools input,.hrow input{flex-basis:100%;max-width:none}.tools .seg{flex:none}}
 .more{display:block;margin:22px auto 30px}
 .msg{padding:30px 10px;text-align:center;color:var(--mute)}
 .err{color:#d64545}
@@ -214,7 +233,7 @@ label{display:block;font-size:15px;font-weight:600;margin:10px 0 4px}
 <dialog id="setDlg" aria-labelledby="setT"><div class="dl">
   <h2 id="setT">Settings</h2>
   <label for="keyIn">YouTube Data API key</label>
-  <input id="keyIn" autocomplete="off" spellcheck="false" placeholder="AIza…">
+  <div style="display:flex;gap:8px"><input id="keyIn" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…"><button type="button" id="keyShow" style="flex:none">Dikhao</button></div>
   <p class="ferr" id="keyErr"></p>
   <details><summary>Free key kaise banayein (5 minute)</summary>
     <ol>
@@ -403,6 +422,18 @@ function tick(force){
   saveProgress(vid,st===0?l:t,l,d.title,d.author);
 }
 setInterval(tick,5000);
+let miniH=0,miniRaf=0;
+function miniCheck(){
+  miniRaf=0;const pl=$('player'),sn=$('pSent');
+  const desk=matchMedia('(min-width:1024px)').matches;
+  if(!desk||pl.hidden){if(pl.classList.contains('mini')){pl.classList.remove('mini');sn.style.height='0'}return}
+  const top=sn.getBoundingClientRect().top;
+  if(!pl.classList.contains('mini')){
+    const h=pl.offsetHeight;if(top+h*0.6<0){miniH=h;sn.style.height=h+'px';pl.classList.add('mini')}
+  }else if(top+miniH*0.6>=0){pl.classList.remove('mini');sn.style.height='0'}
+}
+addEventListener('scroll',()=>{if(!miniRaf)miniRaf=requestAnimationFrame(miniCheck)},{passive:true});
+addEventListener('resize',()=>{if(!miniRaf)miniRaf=requestAnimationFrame(miniCheck)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)tick(true)});
 function simplePlayer(){
   killPlayer();curVid=null;
@@ -410,7 +441,7 @@ function simplePlayer(){
   $('stage').innerHTML=`<iframe title="Player" src="https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}&rel=0&modestbranding=1&playsinline=1" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
   $('pTitle').textContent='Latest videos';$('player').hidden=false;
 }
-$('pClose').onclick=()=>{tick(true);killPlayer();$('player').hidden=true;curVid=null;syncLaterUI()};
+$('pClose').onclick=()=>{tick(true);killPlayer();$('player').hidden=true;$('player').classList.remove('mini');$('pSent').style.height='0';curVid=null;syncLaterUI()};
 $('pLater').onclick=()=>{if(curVid)toggleLater(curVid)};
 
 /* ---------- baad mein dekhein ---------- */
@@ -566,7 +597,7 @@ async function renderUploads(prefix,short){
   if(id!==cur) return;
   let arr=L.items.filter(v=>!filt||v.title.toLowerCase().includes(filt.toLowerCase()));
   if(sortPop) arr=[...arr].sort((a,b)=>b.views-a.views);
-  C().innerHTML=`<div class="tools"><input id="flt" type="search" placeholder="Is list mein dhundhein…" value="${esc(filt)}" aria-label="Filter videos"><button id="sLatest" aria-pressed="${!sortPop}">Latest</button><button id="sPop" aria-pressed="${sortPop}">Popular</button><span class="vm">${L.items.length} load hue${L.next?' · aur hain':''}</span></div>
+  C().innerHTML=`<div class="tools"><input id="flt" type="search" placeholder="Is list mein dhundhein…" value="${esc(filt)}" aria-label="Filter videos"><div class="seg" role="group" aria-label="Sort"><button id="sLatest" aria-pressed="${!sortPop}">Latest</button><button id="sPop" aria-pressed="${sortPop}">Popular</button></div><span class="vm">${L.items.length} load hue${L.next?' · aur hain':''}</span></div>
   ${arr.length?`<div class="grid${short?' sh':''}">${arr.map(v=>vCard(v,short?'':list,short)).join('')}</div>`:'<div class="msg">Kuch nahi mila.</div>'}
   ${L.next?'<button class="more" id="more">Aur dikhao</button>':''}`;
   const f=$('flt');f.oninput=()=>{filt=f.value;const pos=f.selectionStart;renderUploads(prefix,short).then(()=>{const g=$('flt');if(g){g.focus();g.setSelectionRange(pos,pos)}})};
@@ -672,6 +703,7 @@ $('mgClose').onclick=()=>{$('mgDlg').close();boot()};
 
 /* ---------- settings ---------- */
 const openSet=()=>{$('keyIn').value=key;$('keyErr').textContent='';$('setDlg').showModal()};
+$('keyShow').onclick=()=>{const k=$('keyIn'),sh=k.type==='password';k.type=sh?'text':'password';$('keyShow').textContent=sh?'Chhupao':'Dikhao'};
 $('setBtn').onclick=openSet;$('keyNoteBtn').onclick=openSet;
 $('setClose').onclick=()=>$('setDlg').close();
 $('keyClear').onclick=()=>{key='';put(KK,'');$('setDlg').close();boot()};
