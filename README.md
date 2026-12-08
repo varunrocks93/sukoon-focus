@@ -6,6 +6,7 @@ A calm YouTube player that only shows the channels you choose. No Shorts, no hom
 - Without a key it falls back to a simple player of the channel's latest videos.
 - Community posts are not available in the official API, so the Posts tab only explains that.
 - The API key is stored only in the browser, never in this repo.
+- "Baad mein" (watch later): tap the bookmark on any video to save it; the list plays in order and "Dekh li" removes a video. Saved only on that device.
 - Changing the channel list needs a typed pledge plus a 10-second wait.
 - Channel list is saved in the browser; use Export/Import to move it between devices.
 

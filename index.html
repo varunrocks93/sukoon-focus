@@ -50,7 +50,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:10p
     <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#14213d"/><path d="M32 14c6 8 6 16 0 24-6-8-6-16 0-24z" fill="#e8890c"/><path d="M14 36c10-2 16 2 18 8-8 2-14-1-18-8zm36 0c-10-2-16 2-18 8 8 2 14-1 18-8z" fill="#f4b65a"/></svg>
     <div><h1>Sukoon</h1><small>Sirf aapke chune hue channels.</small></div>
   </div>
-  <div class="tb"><button id="setBtn" aria-label="Settings">Settings</button><button id="manageBtn" aria-label="Manage channels">Channels</button></div>
+  <div class="tb"><button id="laterBtn" aria-label="Baad mein dekhein list">Baad mein <span id="laterN"></span></button><button id="setBtn" aria-label="Settings">Settings</button><button id="manageBtn" aria-label="Manage channels">Channels</button></div>
 </header>
 <div class="chips" id="chips" role="toolbar" aria-label="Your channels"></div>
 <div class="notice" id="keyNote" hidden><b>Abhi simple mode chal raha hai.</b> Poora channel (Home, Videos, Live, Shorts, Playlists, linked channels) dekhne ke liye Settings mein apni free YouTube API key daaliye. <button class="pri" id="keyNoteBtn" style="min-height:36px;margin-top:6px">Key daalein</button></div>
@@ -67,7 +67,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:10p
 </style>
 <div class="wrap player" id="player" hidden>
   <div class="stage" id="stage"></div>
-  <div class="pbar"><h2 id="pTitle"></h2><button id="pClose">Band karein</button></div>
+  <div class="pbar"><h2 id="pTitle"></h2><div class="tb"><button id="pLater" aria-pressed="false" hidden>Baad mein</button><button id="pClose">Band karein</button></div></div>
 </div>
 
 <style>
@@ -97,6 +97,18 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:10p
 .shelf{margin:0 0 26px}
 .shelf h3{margin:0 0 10px;font-size:20px;line-height:1.2}
 .vc{all:unset;cursor:pointer;display:block;border-radius:12px}
+.vcw{position:relative}
+.bm{position:absolute;top:6px;right:6px;width:40px;min-height:40px;padding:0;border:0;border-radius:10px;background:rgba(0,0,0,.62);display:grid;place-items:center}
+.bm svg path{fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round}
+.bm[aria-pressed=true]{background:var(--acc)}
+.bm[aria-pressed=true] svg path{fill:#1b1206;stroke:#1b1206}
+.done{margin-top:6px;min-height:36px;font-size:14px}
+#pLater[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+#laterN:not(:empty){display:inline-block;min-width:22px;padding:0 6px;margin-left:4px;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-size:13px;font-weight:600}
+.lhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 0 14px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.lhead h2{margin:0;font-size:30px;line-height:1.05;font-weight:800}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:15px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+@media(max-width:600px){.tb button{padding:0 10px}}
 .vc:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .th{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--soft)}
 .sh .th{aspect-ratio:9/16}
@@ -193,7 +205,7 @@ label{display:block;font-size:15px;font-weight:600;margin:10px 0 4px}
 
 <script>
 {
-const K='sukoon.channels',KL='sukoon.last',KK='sukoon.key',KLINK='sukoon.linked',KC='sukoon.cache.';
+const KW='sukoon.later',K='sukoon.channels',KL='sukoon.last',KK='sukoon.key',KLINK='sukoon.linked',KC='sukoon.cache.';
 const PHRASE='Main apna samay soch-samajh ke use karunga';
 const B='https://www.googleapis.com/youtube/v3/';
 const $=id=>document.getElementById(id);
@@ -283,9 +295,15 @@ function ago(d){if(!d)return '';const s=(Date.now()-new Date(d))/1e3;const u=[[3
   for(const [n,w] of u){if(s>=n){return Math.floor(s/n)+' '+w+' pehle'}}return 'abhi'}
 
 /* ---------- cards ---------- */
+const BM='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>';
+const vidx={};
+const later=()=>{const a=get(KW,[]);return Array.isArray(a)?a.filter(x=>x&&typeof x.id==='string'):[]};
+let laterSet=new Set(later().map(x=>x.id));
+function bmBtn(id){const on=laterSet.has(id);return `<button class="bm" data-bm="${esc(id)}" aria-pressed="${on}" aria-label="${on?'Baad mein list se hatao':'Baad mein dekhne ke liye save karein'}" title="${on?'Saved':'Baad mein dekhein'}">${BM}</button>`}
 function vCard(v,list,short){
+  vidx[v.id]={id:v.id,title:v.title,thumb:v.thumb,dur:v.dur||'',ch:cur,chTitle:info[cur]?.title||''};
   const b=v.live==='live'?'<span class="badge l">LIVE</span>':v.live==='upcoming'?'<span class="badge l">Upcoming</span>':v.dur?`<span class="badge">${esc(v.dur)}</span>`:'';
-  return `<button class="vc" data-v="${esc(v.id)}" data-l="${esc(list||'')}" data-t="${esc(v.title)}"><div class="th"><img loading="lazy" alt="" src="${esc(v.thumb)}">${short?'':b}</div><div class="vt">${esc(v.title)}</div><div class="vm">${v.views?esc(num(v.views))+' views · ':''}${esc(ago(v.date))}</div></button>`;
+  return `<button class="vc" data-v="${esc(v.id)}" data-l="${esc(list||'')}" data-t="${esc(v.title)}"><div class="th"><img loading="lazy" alt="" src="${esc(v.thumb)}">${short?'':b}</div><div class="vt">${esc(v.title)}</div><div class="vm">${v.views?esc(num(v.views))+' views · ':''}${esc(ago(v.date))}</div></button>${bmBtn(v.id)}</div>`.replace(/^/,'<div class="vcw">');
 }
 const pCard=p=>`<button class="vc" data-p="${esc(p.id)}"><div class="th"><img loading="lazy" alt="" src="${esc(p.thumb)}"><span class="badge">${esc(p.count)} videos</span></div><div class="vt">${esc(p.title)}</div><div class="vm">Playlist dekhein</div></button>`;
 const cCard=c=>`<button class="cc" data-c="${esc(c.id)}"><img loading="lazy" alt="" src="${esc(c.avatar)}"><b>${esc(c.title)}</b><span class="vm">${c.subs!=null?esc(num(c.subs))+' subscribers':''}</span></button>`;
@@ -309,9 +327,12 @@ function renderChips(){
 }
 
 /* ---------- player ---------- */
-function play(id,list,title){
+let curVid=null;
+function play(id,list,title,next){
   let src=`https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&modestbranding=1&playsinline=1&autoplay=1&iv_load_policy=3`;
   if(list) src+=`&list=${encodeURIComponent(list)}`;
+  else if(next&&next.length) src+=`&playlist=${next.map(encodeURIComponent).join(',')}`;
+  curVid=id;syncLaterUI();
   $('stage').innerHTML=`<iframe title="Player" src="${src}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
   $('pTitle').textContent=title||'';
   $('player').hidden=false;
@@ -322,7 +343,41 @@ function simplePlayer(){
   $('stage').innerHTML=`<iframe title="Player" src="https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}&rel=0&modestbranding=1&playsinline=1" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
   $('pTitle').textContent='Latest videos';$('player').hidden=false;
 }
-$('pClose').onclick=()=>{$('stage').innerHTML='';$('player').hidden=true};
+$('pClose').onclick=()=>{$('stage').innerHTML='';$('player').hidden=true;curVid=null;syncLaterUI()};
+$('pLater').onclick=()=>{if(curVid)toggleLater(curVid)};
+
+/* ---------- baad mein dekhein ---------- */
+let laterMode=false,toastT;
+function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}
+  t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},2200)}
+function syncLaterUI(){
+  const n=laterSet.size;$('laterN').textContent=n?String(n):'';
+  document.querySelectorAll('.bm').forEach(b=>{const on=laterSet.has(b.dataset.bm);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Baad mein list se hatao':'Baad mein dekhne ke liye save karein');b.title=on?'Saved':'Baad mein dekhein'});
+  const pl=$('pLater');pl.hidden=!curVid||(!vidx[curVid]&&!laterSet.has(curVid));
+  const on=!!curVid&&laterSet.has(curVid);pl.setAttribute('aria-pressed',on);pl.textContent=on?'Saved ✓':'Baad mein';
+}
+function toggleLater(id){
+  let a=later();
+  if(a.some(x=>x.id===id)){a=a.filter(x=>x.id!==id);toast('List se hata diya');}
+  else{const v=vidx[id];if(!v)return;a.push({...v,added:Date.now()});toast('Baad mein dekhne ke liye save ho gaya');}
+  put(KW,a);laterSet=new Set(a.map(x=>x.id));syncLaterUI();
+  if(laterMode)renderLater();
+}
+function laterCard(v){
+  vidx[v.id]=vidx[v.id]||v;
+  return `<div class="vcw"><button class="vc" data-v="${esc(v.id)}" data-l="" data-t="${esc(v.title)}" data-later="1"><div class="th"><img loading="lazy" alt="" src="${esc(v.thumb)}">${v.dur?`<span class="badge">${esc(v.dur)}</span>`:''}</div><div class="vt">${esc(v.title)}</div><div class="vm">${v.chTitle?esc(v.chTitle)+' · ':''}save kiya ${esc(ago(v.added))}</div></button>${bmBtn(v.id)}<button class="done" data-done="${esc(v.id)}">Dekh li ✓</button></div>`;
+}
+function renderLater(){
+  laterMode=true;plOpen=null;
+  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));
+  const a=later();
+  $('tabs').hidden=true;
+  $('chHead').innerHTML=`<div class="lhead"><div><h2>Baad mein dekhein</h2><div class="vm">${a.length} videos · jis order mein save ki</div></div>${a.length?'<button class="pri" id="laterPlay">▶ Sab chalao</button>':''}</div>`;
+  $('content').innerHTML=a.length?`<div class="grid">${a.map(laterCard).join('')}</div>`:
+    '<div class="msg">Abhi list khaali hai. Kisi bhi video ke thumbnail pe bookmark ka nishaan dabaiye, woh yahan aa jayegi.</div>';
+  const lp=$('laterPlay');if(lp)lp.onclick=()=>play(a[0].id,'',a[0].title,a.slice(1,50).map(x=>x.id));
+}
+$('laterBtn').onclick=()=>{renderLater();window.scrollTo({top:0,behavior:'smooth'})};
 
 /* ---------- render: channel ---------- */
 const TABS=[['home','Home'],['videos','Videos'],['live','Live'],['shorts','Shorts'],['podcasts','Podcasts'],['playlists','Playlists'],['posts','Posts']];
@@ -429,15 +484,19 @@ async function renderPlaylist(pid){
 
 /* ---------- events ---------- */
 $('content').addEventListener('click',e=>{
-  const v=e.target.closest('[data-v]');if(v){play(v.dataset.v,v.dataset.l,v.dataset.t);return}
+  const bm=e.target.closest('[data-bm]');if(bm){toggleLater(bm.dataset.bm);return}
+  const dn=e.target.closest('[data-done]');if(dn){toggleLater(dn.dataset.done);return}
+  const v=e.target.closest('[data-v]');if(v){
+    if(v.dataset.later){const a=later(),i=a.findIndex(x=>x.id===v.dataset.v);play(v.dataset.v,'',v.dataset.t,a.slice(i+1,i+50).map(x=>x.id));return}
+    play(v.dataset.v,v.dataset.l,v.dataset.t);return}
   const p=e.target.closest('[data-p]');if(p){plOpen=p.dataset.p;renderTab();window.scrollTo({top:$('main').offsetTop,behavior:'smooth'});return}
   const c=e.target.closest('[data-c]');if(c){openChannel(c.dataset.c)}
 });
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;plOpen=null;filt='';sortPop=false;renderTab()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;plOpen=null;laterMode=false;filt='';sortPop=false;renderTab()});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)openChannel(b.dataset.id)});
 function openChannel(id){
   if(key&&!allIds().includes(id)) return;
-  cur=id;put(KL,cur);tab='home';plOpen=null;filt='';sortPop=false;
+  cur=id;put(KL,cur);tab='home';plOpen=null;filt='';sortPop=false;laterMode=false;
   renderChips();
   if(!key){simplePlayer();return}
   window.scrollTo({top:0,behavior:'smooth'});
@@ -505,6 +564,7 @@ $('keySave').onclick=async()=>{
   catch(e){key=old;$('keyErr').textContent=e.message}
 };
 
+syncLaterUI();
 boot();
 }
 </script>
