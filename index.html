@@ -11,7 +11,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, quiet — a prayer room, not a feed.
    IDEA: a small shelf of chosen voices; their full channel, nothing else.
@@ -51,7 +51,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:10p
 <header class="top">
   <div class="brand">
     <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#14213d"/><path d="M32 14c6 8 6 16 0 24-6-8-6-16 0-24z" fill="#e8890c"/><path d="M14 36c10-2 16 2 18 8-8 2-14-1-18-8zm36 0c-10-2-16 2-18 8 8 2 14-1 18-8z" fill="#f4b65a"/></svg>
-    <div><h1>Sukoon <span class="dev" lang="hi">सुकून</span></h1><small>Sirf aapke chune hue channels</small></div>
+    <div><h1>Sukoon <span class="dev" lang="hi">सुकून</span></h1><small id="greet">Sirf aapke chune hue channels</small></div>
   </div>
   <nav class="nav" id="nav" aria-label="Sukoon menu"><button id="homeBtn" aria-current="page"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z"/></svg><span>Channel</span></button><button id="laterBtn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span>Baad mein</span><i id="laterN"></i></button><button id="histBtn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 7v5l3 2M3.5 12a8.5 8.5 0 1 0 2.5-6M3 4v4h4"/></svg><span>History</span></button><button id="manageBtn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Channels</span></button><button id="setBtn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>Settings</span></button></nav>
 </header>
@@ -363,6 +363,59 @@ dialog{border-radius:22px}
 dialog[open]{animation:fadein .2s ease-out}
 dialog input:focus,dialog textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
 </style>
+<style>
+/* ---------- design: Vrindavan dusk ----------
+   Palette: Yamuna ink #18233A, marigold #E8890C, kumkum #C8243B, tulsi-white #F3F5F1, night #0D1324.
+   Type: Tiro Devanagari Hindi for names and headings, Mukta for everything else.
+   The one memorable thing: the diya-ring channel switcher. Everything else stays quiet. */
+:root{--bg:light-dark(#f3f5f1,#0d1324);--card:light-dark(#ffffff,#151d33);--ink:light-dark(#18233a,#eef0f6);--mute:light-dark(#5e6a7e,#9aa3b8);--line:light-dark(#dfe4dc,#243052);--soft:light-dark(#e8ece5,#1a2440);--acc:#e8890c;--acc-soft:light-dark(#fbe9cf,#3a2a12);--kum:#c8243b;--serif:"Tiro Devanagari Hindi",Georgia,serif}
+.brand h1,.chead h2,.lhead h2,.shelf h3,.dl h2{font-family:var(--serif);font-weight:400;letter-spacing:0}
+.brand h1{font-size:30px}.brand .dev{font-family:var(--serif);font-size:.6em}
+.chead h2{font-size:34px}.lhead h2{font-size:34px}.shelf h3{font-size:22px}
+@media(max-width:600px){.chead h2,.lhead h2{font-size:28px}.shelf h3{font-size:20px}.brand h1{font-size:26px}}
+
+/* calm surfaces: no shadow kit, no hover zoom, no entrance fades */
+.th,.chip,.seg,.banner{box-shadow:none}
+.shelf,.grid{animation:none}
+@media(hover:hover){.vc:hover .th img{transform:none}.vc:hover .vt{color:inherit}.vc:hover .th{outline:2px solid var(--acc);outline-offset:2px}}
+.th{border-radius:12px}
+.prog i{background:var(--kum)}.badge.l{background:var(--kum)}
+.cont .badge{background:rgba(24,35,58,.86)}
+
+/* diya-ring switcher */
+.chips{display:flex;gap:14px;padding:16px 8px 16px;margin:0 -8px;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}
+.chip{all:unset;cursor:pointer;flex:none;width:74px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border-radius:14px}
+.chip:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.chip .ring{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:var(--card);box-shadow:0 0 0 2px var(--line);transition:box-shadow .25s}
+.chip .ring img{width:56px;height:56px;border-radius:50%;object-fit:cover}
+.chip .ring b{font-family:var(--serif);font-weight:400;font-size:24px;color:var(--mute)}
+.chip .nm{font-size:12.5px;line-height:1.25;font-weight:500;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:74px}
+.chip[aria-pressed=true]{background:none;color:inherit}
+.chip[aria-pressed=true] .ring{box-shadow:0 0 0 3px var(--acc),0 0 12px 2px rgba(232,137,12,.45)}
+.chip[aria-pressed=true] .ring img{box-shadow:none}
+.chip[aria-pressed=true] .nm{color:var(--ink);font-weight:600}
+.chip.add .ring{background:none;box-shadow:inset 0 0 0 2px var(--line)}
+.chip.lit .ring{animation:diya .9s ease-out}
+@keyframes diya{0%{box-shadow:0 0 0 3px var(--acc),0 0 0 0 rgba(232,137,12,.7)}60%{box-shadow:0 0 0 3px var(--acc),0 0 14px 6px rgba(232,137,12,.3)}100%{box-shadow:0 0 0 3px var(--acc),0 0 12px 2px rgba(232,137,12,.45)}}
+@media(min-width:861px){.chips{-webkit-mask-image:none;mask-image:none;flex-wrap:wrap;overflow:visible}}
+
+/* channel head: avatar rests on the banner edge */
+.banner{border-radius:18px}
+.banner+.chead{padding-top:0;align-items:flex-start}
+.banner+.chead>div{padding-top:10px}
+.banner+.chead img{margin-top:-40px;position:relative;border:4px solid var(--bg);box-shadow:0 0 0 2px var(--acc)}
+.chead img{box-shadow:0 0 0 2px var(--acc)}
+.chead .meta{display:flex;flex-wrap:wrap;gap:4px 14px}
+@media(max-width:600px){.banner+.chead img{margin-top:-26px}.banner+.chead>div{padding-top:6px}}
+.shelf h3 .vc{font-family:Mukta,system-ui,sans-serif;font-size:14px;font-weight:600;color:var(--acc);width:auto}
+
+/* tabs: quiet underline-free pills, filled only when chosen */
+.tab{background:none}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg)}
+
+/* nav */
+@media(max-width:860px){.nav button[aria-current=page] svg{background:var(--acc-soft);color:var(--acc)}}
+</style>
 <script>
 {
 const KW='sukoon.later',K='sukoon.channels',KL='sukoon.last',KK='sukoon.key',KLINK='sukoon.linked',KC='sukoon.cache.';
@@ -485,7 +538,10 @@ async function discoverLinked(){
 function renderChips(){
   const ids=key?allIds():roots.map(r=>r.id);
   $('chips').innerHTML=ids.map(id=>{const c=info[id],r=roots.find(x=>x.id===id);const n=c?.title||r?.name||'Channel';
-    return `<button class="chip" data-id="${esc(id)}" aria-pressed="${id===cur}">${c?.avatar?`<img alt="" src="${esc(c.avatar)}">`:'<span style="width:8px"></span>'}${esc(n)}</button>`}).join('');
+    const short=n.replace(/\s+by\s+.*$/i,'').replace(/\s+-\s+.*$/,'');
+    return `<button class="chip" data-id="${esc(id)}" aria-pressed="${id===cur}" title="${esc(n)}"><span class="ring">${c?.avatar?`<img alt="" src="${esc(c.avatar)}">`:`<b>${esc(short.slice(0,1))}</b>`}</span><span class="nm">${esc(short)}</span></button>`}).join('')
+   +`<button class="chip add" id="chipAdd" title="Channel jodein"><span class="ring"><b>+</b></span><span class="nm">Jodein</span></button>`;
+  const ad=$('chipAdd');if(ad)ad.onclick=e=>{e.stopPropagation();$('manageBtn').click()};
 }
 
 /* ---------- player ---------- */
@@ -607,6 +663,7 @@ function saveProgress(id,pos,len,title,author){
   e.thumb=v.thumb||e.thumb||`https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
   e.dur=v.dur||e.dur||'';
   e.chTitle=v.chTitle||e.chTitle||author||'';
+  e.ch=v.ch||e.ch||'';
   if(len>0){e.len=Math.floor(len);e.pos=Math.floor(Math.min(pos,len))}
   e.at=Date.now();
   a.unshift(e);if(a.length>500)a.length=500;
@@ -617,6 +674,11 @@ function progBar(id){const h=histGet(id);if(!h||!h.len)return '';const p=Math.ma
 function dayLabel(t){const d=new Date(t),n=new Date();const a=new Date(n.getFullYear(),n.getMonth(),n.getDate()),b=new Date(d.getFullYear(),d.getMonth(),d.getDate());
   const diff=Math.round((a-b)/864e5);if(diff===0)return 'Aaj';if(diff===1)return 'Kal';if(diff<7)return diff+' din pehle';
   return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:d.getFullYear()===n.getFullYear()?undefined:'numeric'})}
+function contCard(v){
+  vidx[v.id]=vidx[v.id]||{id:v.id,title:v.title,thumb:v.thumb,dur:v.dur,chTitle:v.chTitle,ch:v.ch};
+  const left=Math.max(1,Math.round((v.len-v.pos)/60));
+  return `<div class="vcw"><button class="vc" data-v="${esc(v.id)}" data-l="" data-t="${esc(v.title)}"><div class="th"><img loading="lazy" alt="" src="${esc(v.thumb)}"><span class="badge">${left} min baaki</span>${progBar(v.id)}</div><div class="vt">${esc(v.title||'Video')}</div><div class="vm">${esc(ago(v.at))} dekhi thi</div></button></div>`;
+}
 function histCard(v){
   vidx[v.id]=vidx[v.id]||{id:v.id,title:v.title,thumb:v.thumb,dur:v.dur,chTitle:v.chTitle};
   const pct=v.len?Math.round(v.pos/v.len*100):0;
@@ -650,7 +712,7 @@ function renderHead(){
   const c=info[cur];
   if(!c){$('chHead').innerHTML='';return}
   $('chHead').innerHTML=`${c.banner?`<div class="banner" style="background-image:url('${esc(c.banner)}=w1600-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj')"></div>`:''}
-  <div class="chead"><img alt="" src="${esc(c.avatar)}"><div><h2>${esc(c.title)}</h2><div class="meta">${esc(c.handle)}${c.subs!=null?' · '+esc(num(c.subs))+' subscribers':''}${c.vids?' · '+esc(num(c.vids))+' videos':''}</div><p id="desc" title="Poora padhne ke liye tap karein">${esc(c.desc)}</p></div></div>`;
+  <div class="chead"><img alt="" src="${esc(c.avatar)}"><div><h2>${esc(c.title)}</h2><div class="meta">${c.handle?`<span>${esc(c.handle)}</span>`:''}${c.subs!=null?`<span>${esc(num(c.subs))} subscribers</span>`:''}${c.vids?`<span>${esc(num(c.vids))} videos</span>`:''}</div><p id="desc" title="Poora padhne ke liye tap karein">${esc(c.desc)}</p></div></div>`;
   const d=$('desc');if(d)d.onclick=()=>d.classList.toggle('open');
   $('tabs').hidden=false;
   $('tabs').innerHTML=TABS.map(([k,n])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${k===tab}">${n}</button>`).join('');
@@ -681,7 +743,8 @@ async function renderHome(id){
   if(id!==cur||tab!=='home') return;
   const shown=secs.filter(s=>['singlePlaylist','multiplePlaylists','multipleChannels','recentUploads','popularUploads','allPlaylists'].includes(s.snippet.type));
   if(!shown.length){tab='videos';return renderTab()}
-  C().innerHTML=shown.map((s,i)=>`<section class="shelf"><h3 id="sh${i}"><span class="sk skh"></span></h3><div id="sr${i}" class="row" aria-busy="true">${SKC.repeat(4)}</div></section>`).join('');
+  const cw=histAll().filter(v=>v.ch===id&&v.len&&v.pos/v.len>0.03&&v.pos/v.len<0.95).slice(0,12);
+  C().innerHTML=(cw.length?`<section class="shelf cont"><h3>Jahan chhoda tha</h3><div class="row">${cw.map(contCard).join('')}</div></section>`:'')+shown.map((s,i)=>`<section class="shelf"><h3 id="sh${i}"><span class="sk skh"></span></h3><div id="sr${i}" class="row" aria-busy="true">${SKC.repeat(4)}</div></section>`).join('');
   for(const [i,s] of shown.entries()){
     if(id!==cur||tab!=='home') return;
     const h=$('sh'+i),r=$('sr'+i);
@@ -694,7 +757,7 @@ async function renderHome(id){
         r.innerHTML=arr.slice(0,16).map(v=>vCard(v,list)).join('');
       }else if(t==='singlePlaylist'){
         const pid=cd.playlists?.[0];const [p]=await playlistsById([pid]);const {items}=await plItems(pid);
-        h.innerHTML=`${esc(s.snippet.title||p?.title||'Playlist')} <button class="vc vm" data-p="${esc(pid)}" style="display:inline;font-size:14px;margin-left:8px">Saari dekhein →</button>`;
+        h.innerHTML=`${esc(s.snippet.title||p?.title||'Playlist')} <button class="vc vm" data-p="${esc(pid)}" style="display:inline;font-size:14px;margin-left:8px">Saari dekhein</button>`;
         r.innerHTML=items.slice(0,16).map(v=>vCard(v,pid)).join('');
       }else if(t==='multiplePlaylists'||t==='allPlaylists'){
         const pls=t==='allPlaylists'?(await channelPlaylists(id)).items:await playlistsById(cd.playlists||[]);
@@ -721,7 +784,7 @@ async function renderUploads(prefix,short){
   const f=$('flt');f.oninput=()=>{filt=f.value;const pos=f.selectionStart;renderUploads(prefix,short).then(()=>{const g=$('flt');if(g){g.focus();g.setSelectionRange(pos,pos)}})};
   $('sLatest').onclick=()=>{sortPop=false;renderUploads(prefix,short)};
   $('sPop').onclick=()=>{sortPop=true;renderUploads(prefix,short)};
-  const m=$('more');if(m)m.onclick=async()=>{m.disabled=true;m.textContent='Load ho raha hai…';try{const d=await plItems(list,L.next);L.items.push(...d.items);L.next=d.next;renderUploads(prefix,short)}catch(e){m.textContent=e.message}};
+  const m=$('more');if(m)m.onclick=async()=>{m.disabled=true;m.textContent='Load ho raha hai…';try{const d=await plItems(list,L.next);{const seen=new Set(L.items.map(x=>x.id));L.items.push(...d.items.filter(x=>!seen.has(x.id)))}L.next=d.next;renderUploads(prefix,short)}catch(e){m.textContent=e.message}};
 }
 
 async function renderPlaylists(podcasts){
@@ -731,7 +794,7 @@ async function renderPlaylists(podcasts){
   const arr=L.items.filter(p=>podcasts?p.podcast:true);
   C().innerHTML=arr.length?`<div class="grid">${arr.map(pCard).join('')}</div>${L.next?'<button class="more" id="more">Aur playlists</button>':''}`:
     `<div class="msg">${podcasts?'Is channel pe podcast playlists nahi mili.':'Koi playlist nahi mili.'}</div>`;
-  const m=$('more');if(m)m.onclick=async()=>{m.disabled=true;const d=await channelPlaylists(id,L.next);L.items.push(...d.items);L.next=d.next;renderPlaylists(podcasts)};
+  const m=$('more');if(m)m.onclick=async()=>{m.disabled=true;const d=await channelPlaylists(id,L.next);{const seen=new Set(L.items.map(x=>x.id));L.items.push(...d.items.filter(x=>!seen.has(x.id)))}L.next=d.next;renderPlaylists(podcasts)};
 }
 
 async function renderPlaylist(pid){
@@ -745,7 +808,7 @@ async function renderPlaylist(pid){
   <div class="grid">${L.items.map(v=>vCard(v,pid)).join('')}</div>${L.next?'<button class="more" id="more">Aur dikhao</button>':''}`;
   $('back').onclick=()=>{plOpen=null;renderTab()};
   const pa=$('playAll');if(pa)pa.onclick=()=>play(L.items[0].id,pid,p.title);
-  const m=$('more');if(m)m.onclick=async()=>{m.disabled=true;const d=await plItems(pid,L.next);L.items.push(...d.items);L.next=d.next;renderPlaylist(pid)};
+  const m=$('more');if(m)m.onclick=async()=>{m.disabled=true;const d=await plItems(pid,L.next);{const seen=new Set(L.items.map(x=>x.id));L.items.push(...d.items.filter(x=>!seen.has(x.id)))}L.next=d.next;renderPlaylist(pid)};
 }
 
 /* ---------- events ---------- */
@@ -760,7 +823,7 @@ $('content').addEventListener('click',e=>{
   const c=e.target.closest('[data-c]');if(c){openChannel(c.dataset.c)}
 });
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;plOpen=null;setNav('ch');filt='';sortPop=false;renderTab()});
-$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)openChannel(b.dataset.id)});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b&&b.dataset.id){openChannel(b.dataset.id);b.classList.remove('lit');void b.offsetWidth;b.classList.add('lit')}});
 function openChannel(id){
   if(key&&!allIds().includes(id)) return;
   cur=id;put(KL,cur);tab='home';plOpen=null;filt='';sortPop=false;setNav('ch');
@@ -832,6 +895,7 @@ $('keySave').onclick=async()=>{
   catch(e){key=old;$('keyErr').textContent=e.message}
 };
 
+{const h=new Date().getHours();$('greet').textContent=h<5?'Shubh ratri':h<12?'Shubh prabhat':h<17?'Shubh dopahar':h<21?'Shubh sandhya':'Shubh ratri'}
 syncLaterUI();
 boot();
 }
